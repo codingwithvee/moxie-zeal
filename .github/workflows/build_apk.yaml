@@ -1,0 +1,46 @@
+name: Build Moxie Zeal APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # This allows you to click "Run" manually button
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Check out the code
+      - uses: actions/checkout@v4
+
+      # 2. Setup Java (Required for Android build)
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      # 3. Setup Flutter Environment
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          
+      # 4. Install Dependencies (Hive, Provider, Google Fonts)
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # 5. Build the APK (Release mode for performance)
+      # We use --no-tree-shake-icons to prevent font icon errors in some builds
+      - name: Build APK
+        run: flutter build apk --release --no-tree-shake-icons
+
+      # 6. Upload the APK so you can download it
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moxie-zeal-release
+          path: build/app/outputs/flutter-apk/app-release.apk
